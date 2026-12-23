@@ -1,0 +1,9 @@
+node_modules/
+dist/
+release/
+logs/
+output/
+.env
+*.log
+coverage/
+test-output/
