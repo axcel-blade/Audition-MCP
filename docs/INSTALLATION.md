@@ -18,7 +18,7 @@ irm https://axcel-blade.github.io/Audition-MCP/install.ps1 | iex
 ```
 
 The installer downloads the latest release, checks its SHA-256, and installs it to `%LOCALAPPDATA%\AuditionMCP`. It then adds the server to the [MCP clients it finds](CLIENTS.md).
-It also installs Node.js and pnpm with winget if they are missing.
+It also installs Node.js and pnpm if they are missing, with winget and npm.
 
 ## From source
 

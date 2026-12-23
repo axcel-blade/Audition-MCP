@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Fixed
+
+- The Windows installer now works on a computer with the default PowerShell script policy, where installing pnpm was blocked.
+- The installers install pnpm 10, the version the project uses, instead of the newest one.
+- The Windows installer keeps the PATH entries of the current session after it installs a program.
+- The Windows installer asks for Node.js 20.12 or later, like the rest of the project, instead of 20.
+
 ## 1.0.1 — 2026-12-23
 
 - The website has the same design as the other MCP projects, with install steps.
