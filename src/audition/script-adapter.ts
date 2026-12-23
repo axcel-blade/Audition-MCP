@@ -1,12 +1,12 @@
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { PROJECT_ROOT } from "../config/index.js";
 import { ToolError, type ErrorCode } from "../utils/errors.js";
+import { tempFolder } from "../utils/temp.js";
 import { findAudition } from "./process.js";
 import type { AuditionAdapter, Operation, Operations } from "./types.js";
 
@@ -43,12 +43,11 @@ interface Answer {
 /** Runs operations in the real Audition, each as one short script. */
 export class ScriptAdapter implements AuditionAdapter {
   readonly source = "audition";
-  private dir: string | undefined;
 
   constructor(private readonly launch: Launch = launchInAudition) {}
 
   async run<O extends Operation>(op: O, args: Operations[O]["args"], timeoutMs: number): Promise<Operations[O]["result"]> {
-    const base = join(this.folder(), randomUUID());
+    const base = join(tempFolder(), randomUUID());
     const [script, response, started] = [`${base}.jsx`, `${base}.json`, `${base}.started`];
     const deadline = Date.now() + timeoutMs;
     const request = { op, args, expiresAt: deadline, response: slashes(response), started: slashes(started) };
@@ -75,15 +74,5 @@ export class ScriptAdapter implements AuditionAdapter {
     // Audition may still read the file later. It has expired by then, and now it is empty too.
     await writeFile(script, NOTHING, "utf8");
     throw new ToolError("BRIDGE_TIMEOUT", `Audition did not start "${op}" within ${timeoutMs / 1000} s, and nothing was changed. A dialog is probably open in Audition: ask the user to close it.`);
-  }
-
-  /** A private temporary folder, removed when the server ends. */
-  private folder(): string {
-    if (!this.dir) {
-      const dir = mkdtempSync(join(tmpdir(), "audition-mcp-"));
-      process.once("exit", () => rmSync(dir, { recursive: true, force: true }));
-      this.dir = dir;
-    }
-    return this.dir;
   }
 }

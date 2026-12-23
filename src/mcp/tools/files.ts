@@ -1,6 +1,5 @@
 import { randomUUID } from "node:crypto";
 import { rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import { extname, join } from "node:path";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
@@ -9,6 +8,7 @@ import { confirm, documentId, overwrite, sampleRate } from "../../schemas/common
 import { ToolError } from "../../utils/errors.js";
 import { analyzeWav } from "../../utils/loudness.js";
 import { defineTool, DESTRUCTIVE, READ_ONLY, requireConfirm, WRITE, type ToolContext } from "./registry.js";
+import { tempFolder } from "../../utils/temp.js";
 
 const FORMATS: Record<string, ExportFormat> = { ".wav": "wav", ".mp3": "mp3", ".flac": "flac", ".aif": "aif", ".aiff": "aif", ".ogg": "ogg", ".aac": "aac" };
 const AUDIO = Object.keys(FORMATS);
@@ -137,7 +137,8 @@ export function registerFileTools(server: McpServer, ctx: ToolContext): void {
     },
     annotations: READ_ONLY,
     handler: async ({ id, silenceThreshold, minSilence }) => {
-      const path = join(tmpdir(), `audition-mcp-${randomUUID()}.wav`);
+      // Audition may add a peak file (.pkf) next to it later, so it needs a folder that is removed at the end.
+      const path = join(tempFolder(), `${randomUUID()}.wav`);
       try {
         await bridge.run("export_wave", { id, path, format: "wav", sampleRate: null, bitDepth: null, channels: null, metadata: false });
         await bridge.written(path, id);

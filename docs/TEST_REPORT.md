@@ -43,6 +43,7 @@ and WAV. The server measured -12.41 LUFS for the mixdown. FFmpeg measured -12.4 
 | Commands did nothing right after switching documents, because Audition switches only when the script ends | The bridge sends the operation again |
 | Waveforms were reported as sessions: ExtendScript evaluates nested `?:` from the left | Rewritten. A lint rule forbids them. |
 | Centered tracks were 3 dB too quiet in created sessions | Sessions use Audition's logarithmic pan mode |
+| Measuring long files left Audition's peak files (`.pkf`) in the temporary folder | They go into the server's own temporary folder, which is removed when it ends |
 
 ## Not tested
 
