@@ -8,9 +8,10 @@ const tools = toolCount();
 ---
 <Layout title="Audition MCP">
   <section class="hero">
-    <h1>Work in Audition by describing it.</h1>
+    <h1>Edit and mix audio in Audition by describing it.</h1>
     <p class="lede">
-      An MCP server that lets Claude, Cursor and other AI assistants work in Adobe Audition on your computer: measure and edit recordings, build sessions, mix and export.
+      An MCP server that lets Claude and other AI assistants work in Adobe Audition: measure loudness, cut and clean up
+      recordings, apply your favorites, build multitrack sessions, and export the result.
     </p>
     <div class="cta">
       <a class="btn primary" href="#install">Install</a>
@@ -24,25 +25,49 @@ const tools = toolCount();
     <div class="install">
       <div class="card">
         <h3>Windows</h3>
-        <p>PowerShell. Installs to <code>%LOCALAPPDATA%\AuditionMCP</code> and registers it with your AI clients.</p>
+        <p>Installs the server to <code>%LOCALAPPDATA%\AuditionMCP</code> and registers it with your AI clients. Nothing is installed in Audition.</p>
+        <ol class="steps">
+          <li>Press <kbd>Win</kbd>+<kbd>R</kbd>, type <strong>powershell</strong> and press <kbd>Enter</kbd> (no admin needed).</li>
+          <li>Click <strong>Copy</strong> below, then paste into PowerShell with a right-click or <kbd>Ctrl</kbd>+<kbd>V</kbd>.</li>
+          <li>Press <kbd>Enter</kbd> and wait for it to finish.</li>
+        </ol>
         <div class="cmd"><code>{win}</code><button type="button" data-copy={win}>Copy</button></div>
+      </div>
+      <div class="card">
+        <h3>After install</h3>
+        <ol class="steps">
+          <li>Open <strong>Adobe Audition</strong>. The server uses the Audition you have open and never starts it.</li>
+          <li>Fully quit and reopen your AI client.</li>
+          <li>Ask: <em>"Check the Audition status, then open interview.wav and tell me how loud it is."</em></li>
+        </ol>
+        <p class="note">Files must be in <code>Documents\AuditionMCP</code>, or in a folder you <a href={href("/docs/configuration/")}>allow</a>.</p>
       </div>
     </div>
     <p class="note">
       Configures every MCP client it finds: Claude Desktop, Claude Code, Cursor, Windsurf, VS Code (Copilot), Cline, Roo Code,
-      Gemini CLI and Codex. Existing configs are merged, with a backup. <a href={href("/docs/clients/#clients-the-installer-configures")}>Details</a>.
+      Gemini CLI and Codex. Existing configs are merged, with a backup. Script: <a href={href("/install.ps1")}>install.ps1</a>.
+      {" "}<a href={href("/docs/clients/#clients-the-installer-configures")}>Details</a>. macOS is <a href={href("/docs/limitations/")}>not supported</a>.
     </p>
-    <p class="note">
-      Needs Node.js 20.12+ and Audition. Windows only. Read the script before you run it: <a href={href("/install.ps1")}>install.ps1</a>. Manual setup: <a href={href("/docs/installation/")}>installation guide</a>.
-    </p>
+
+    <div class="card stack">
+      <h3>Manual install</h3>
+      <p>Needs Git, Node.js 20.12+ and pnpm (via Corepack).</p>
+      <ol class="steps">
+        <li>Clone the repo: <code>git clone {REPO}.git</code>, then <code>cd Audition-MCP</code>.</li>
+        <li>Run <code>corepack enable</code>, <code>pnpm install</code> and <code>pnpm build</code>.</li>
+        <li>Add the server to your <a href={href("/docs/clients/")}>AI client</a>, then follow the <strong>After install</strong> steps above.</li>
+      </ol>
+      <p class="note">Full guide: <a href={href("/docs/installation/")}>installation</a>.</p>
+    </div>
   </section>
 
   <section class="section" aria-labelledby="what-h">
     <h2 id="what-h">What it does</h2>
     <div class="features">
-      <div class="card"><div class="stat">{tools}</div><p>MCP tools that measure, edit and export audio, and build and mix multitrack sessions.</p></div>
-      <div class="card"><div class="stat">Local</div><p>The server runs on your computer. File access is limited to folders you allow.</p></div>
-      <div class="card"><div class="stat">Honest</div><p>Every result says whether it came from Audition or a simulation.</p></div>
+      <div class="card"><div class="stat">{tools}</div><p>MCP tools: open and export, cut and crop, favorites, markers, playback, multitrack sessions and mixdown.</p></div>
+      <div class="card"><div class="stat">Measured</div><p>Loudness in LUFS, peaks, clipping and silences, so the assistant works from numbers and can check its own edits.</p></div>
+      <div class="card"><div class="stat">Mixed</div><p>Builds sessions with volume, pan, EQ, trims and fades, then renders and exports them.</p></div>
+      <div class="card"><div class="stat">Local</div><p>The server runs on your computer and opens no network port. It uses only the folders you allow.</p></div>
     </div>
   </section>
 
@@ -50,9 +75,9 @@ const tools = toolCount();
     <h2 id="how-h">How it works</h2>
     <ol class="flow">
       <li>You ask your assistant for something.</li>
-      <li>The server checks the request.</li>
-      <li>Audition does the work.</li>
-      <li>The assistant reads back the result.</li>
+      <li>The server checks the request and passes a script to Audition.</li>
+      <li>Audition does the work and reports back.</li>
+      <li>The assistant measures the result and adjusts.</li>
     </ol>
     <p class="note">Details: <a href={href("/docs/architecture/")}>architecture</a>, <a href={href("/docs/examples/")}>example prompts</a>, <a href={href("/docs/limitations/")}>limitations</a>. Current release: <a href={`${REPO}/releases/latest`}>v{VERSION}</a>.</p>
   </section>
