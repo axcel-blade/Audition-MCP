@@ -1,0 +1,73 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { href, REPO, toolCount, VERSION } from "../lib/docs";
+
+const site = (Astro.site?.href ?? "").replace(/\/$/, "") + import.meta.env.BASE_URL.replace(/\/$/, "");
+const win = `irm ${site}/install.ps1 | iex`;
+const tools = toolCount();
+---
+<Layout title="Audition MCP">
+  <section class="hero">
+    <h1>Work in Audition by describing it.</h1>
+    <p class="lede">
+      An MCP server that lets Claude, Cursor and other AI assistants work in Adobe Audition on your computer: measure and edit recordings, build sessions, mix and export.
+    </p>
+    <div class="cta">
+      <a class="btn primary" href="#install">Install</a>
+      <a class="btn" href={href("/docs/tools/")}>Browse {tools} tools</a>
+      <a class="btn" href={REPO}>View on GitHub</a>
+    </div>
+  </section>
+
+  <section class="section" id="install" aria-labelledby="install-h">
+    <h2 id="install-h">Install</h2>
+    <div class="install">
+      <div class="card">
+        <h3>Windows</h3>
+        <p>PowerShell. Installs to <code>%LOCALAPPDATA%\AuditionMCP</code> and registers it with your AI clients.</p>
+        <div class="cmd"><code>{win}</code><button type="button" data-copy={win}>Copy</button></div>
+      </div>
+    </div>
+    <p class="note">
+      Configures every MCP client it finds: Claude Desktop, Claude Code, Cursor, Windsurf, VS Code (Copilot), Cline, Roo Code,
+      Gemini CLI and Codex. Existing configs are merged, with a backup. <a href={href("/docs/clients/#clients-the-installer-configures")}>Details</a>.
+    </p>
+    <p class="note">
+      Needs Node.js 20.12+ and Audition. Windows only. Read the script before you run it: <a href={href("/install.ps1")}>install.ps1</a>. Manual setup: <a href={href("/docs/installation/")}>installation guide</a>.
+    </p>
+  </section>
+
+  <section class="section" aria-labelledby="what-h">
+    <h2 id="what-h">What it does</h2>
+    <div class="features">
+      <div class="card"><div class="stat">{tools}</div><p>MCP tools that measure, edit and export audio, and build and mix multitrack sessions.</p></div>
+      <div class="card"><div class="stat">Local</div><p>The server runs on your computer. File access is limited to folders you allow.</p></div>
+      <div class="card"><div class="stat">Honest</div><p>Every result says whether it came from Audition or a simulation.</p></div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="how-h">
+    <h2 id="how-h">How it works</h2>
+    <ol class="flow">
+      <li>You ask your assistant for something.</li>
+      <li>The server checks the request.</li>
+      <li>Audition does the work.</li>
+      <li>The assistant reads back the result.</li>
+    </ol>
+    <p class="note">Details: <a href={href("/docs/architecture/")}>architecture</a>, <a href={href("/docs/examples/")}>example prompts</a>, <a href={href("/docs/limitations/")}>limitations</a>. Current release: <a href={`${REPO}/releases/latest`}>v{VERSION}</a>.</p>
+  </section>
+
+  <script>
+    for (const btn of document.querySelectorAll<HTMLButtonElement>("button[data-copy]")) {
+      btn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(btn.dataset.copy ?? "");
+          btn.textContent = "Copied";
+        } catch {
+          btn.textContent = "Select it";
+        }
+        setTimeout(() => (btn.textContent = "Copy"), 1600);
+      });
+    }
+  </script>
+</Layout>
