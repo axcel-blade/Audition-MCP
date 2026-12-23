@@ -37,6 +37,19 @@ band and both shelves gave the expected values.
 An excerpt of the speech was normalized and mixed with the music in a session with EQ and fades, then mixed down and exported to MP3
 and WAV. The server measured -12.41 LUFS for the mixdown. FFmpeg measured -12.4 LUFS.
 
+Version 1.0.0 was also tested on temporary copies of eight songs from a private music library: MP3 and M4A, 44.1 and 48 kHz, mono and
+stereo, 31 seconds to 49 minutes long, with accents and apostrophes in the names.
+
+| Checked | Result |
+|---|---|
+| Loudness of all eight, compared with FFmpeg | Same to 0.1 LU |
+| Time for the 49-minute song | 7 s to open, 21 s to measure |
+| MP3 and M4A placed in a session at -6 dB | Mixdown exactly 6 dB lower |
+| 48 kHz song in a 44.1 kHz session | Refused. Accepted after conversion with `export_audio`. |
+| Session of three songs with trims, fades, pan and a high-pass filter | Mixed down and exported to MP3, FLAC and WAV |
+
+Audition limits decoded M4A audio to 0 dBFS, so peaks above that are not reported for M4A files. FFmpeg measured +1.0 dBFS for one song.
+
 ## Problems found in Audition and fixed
 
 | Problem | Now |
