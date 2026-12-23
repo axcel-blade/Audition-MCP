@@ -1,0 +1,23 @@
+title: "[Idea] "
+labels: ["idea"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Idea
+      description: A tool or workflow you would like.
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Example prompt
+      description: How would you ask the AI to use it?
+  - type: checkboxes
+    id: area
+    attributes:
+      label: Area
+      options:
+        - label: Audition tools
+        - label: Client setup
+        - label: Documentation

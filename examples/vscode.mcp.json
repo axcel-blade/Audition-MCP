@@ -1,0 +1,14 @@
+{
+  "servers": {
+    "audition": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "C:\\path\\to\\Audition-MCP\\dist\\index.js"
+      ],
+      "env": {
+        "ALLOWED_PATHS": "C:\\Users\\you\\Documents\\AuditionMCP"
+      }
+    }
+  }
+}

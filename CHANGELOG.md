@@ -1,0 +1,8 @@
+# Changelog
+
+## Unreleased
+
+- 22 tools for Adobe Audition on Windows: open, save and export audio, measure loudness, peaks and silence, edit ranges,
+  apply favorites, set markers, control playback, and build, edit and mix down multitrack sessions.
+- Prompts `clean_up_recording` and `podcast_session`, and the resource `audition://documents`.
+- Installer for Windows, and the documentation site.

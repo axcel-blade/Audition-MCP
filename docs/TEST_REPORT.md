@@ -1,0 +1,52 @@
+# Test report
+
+- **Date:** 2026-12-23
+- **Environment:** Windows 11 Pro, Adobe Audition 27.0.1, Node.js 26.3.1
+
+## Automated checks
+
+| Check | Result |
+|---|---|
+| Type check, lint and build | Pass |
+| 43 tests against a simulated Audition ([TESTING.md](TESTING.md)) | Pass |
+| Release ZIP: built, unpacked by the Windows installer and started | Pass |
+
+## In Audition
+
+`pnpm test:e2e` used all 22 tools through the built server, on audio files it made itself, and passed.
+
+| Area | Checked |
+|---|---|
+| Files | Open, save, close. Export to WAV, MP3, FLAC, AIFF, OGG and AAC. Conversion to 44.1 kHz, 24-bit and mono, read back from the file |
+| Measuring | Peak and silence of known signals |
+| Editing | Delete, crop, silence, reverse, invert, copy, undo and redo, favorites, markers, playback |
+| Sessions | Create, add and change tracks and clips, solo, undo, mixdown |
+| Refusals | Existing files, missing confirmation, folders that are not allowed, wrong document type |
+
+The levels of a created session were measured in its mixdown: volume, clip gain, pan, linear fades, high-pass and low-pass filters, one EQ
+band and both shelves gave the expected values.
+
+## With real recordings
+
+| Sample | Source | License |
+|---|---|---|
+| "Ich bin ein Berliner" speech, John F. Kennedy (OGG, 9:22) | [Wikimedia Commons](https://upload.wikimedia.org/wikipedia/commons/3/3a/Jfk_berlin_address_high.ogg) | Public domain |
+| "Consort for Brass", Kevin MacLeod (MP3) | [Wikimedia Commons](https://upload.wikimedia.org/wikipedia/commons/4/4a/Consort_for_Brass_%28ISRC_USUAN1100681%29.mp3) | CC BY 3.0 |
+
+An excerpt of the speech was normalized and mixed with the music in a session with EQ and fades, then mixed down and exported to MP3
+and WAV. The server measured -12.41 LUFS for the mixdown. FFmpeg measured -12.4 LUFS.
+
+## Problems found in Audition and fixed
+
+| Problem | Now |
+|---|---|
+| Commands did nothing right after switching documents, because Audition switches only when the script ends | The bridge sends the operation again |
+| Waveforms were reported as sessions: ExtendScript evaluates nested `?:` from the left | Rewritten. A lint rule forbids them. |
+| Centered tracks were 3 dB too quiet in created sessions | Sessions use Audition's logarithmic pan mode |
+
+## Not tested
+
+- A dialog blocking the real Audition. Only the simulated case is tested.
+- 5.1 audio, and opening video, M4A or WMA files
+- Audition versions other than 27.0
+- Audition on macOS, which is not supported
