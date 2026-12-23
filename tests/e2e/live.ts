@@ -3,6 +3,7 @@
  * the audio. Works only on files it makes itself, in a temporary folder, and closes them at the end.
  *   pnpm build && pnpm test:e2e
  */
+import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -151,6 +152,20 @@ try {
   await call("save_document", { id: session.id, overwrite: true });
   await call("save_document", { id: session.id, path: "second.sesx" });
   if (!existsSync(join(dir, "second.sesx"))) throw new Error("The session was not saved");
+
+  // FFmpeg makes the video, so this part is skipped without it.
+  const video = join(dir, "clip.mov");
+  const made = spawnSync("ffmpeg", ["-v", "error", "-f", "lavfi", "-i", "color=d=2:s=320x240:r=25", "-i", join(dir, "low.wav"), "-pix_fmt", "yuv420p", "-c:a", "pcm_s16le", "-shortest", video]);
+  if (made.status === 0) {
+    console.log("\n# Video");
+    const before = (await call("list_documents")).length;
+    const sound = keep(await call("open_file", { path: "clip.mov" }));
+    near("video sound peak", (await call("analyze_audio", { id: sound.id })).peak, -6.02);
+    await call("save_document", { id: sound.id, path: "sound.wav" });
+    await call("export_audio", { id: sound.id, path: "clip.wav" });
+    await call("close_document", { id: opened.pop(), confirm: true });
+    if ((await call("list_documents")).length !== before) throw new Error("Parts of the video are still open");
+  } else console.log("\n# Video skipped: FFmpeg was not found");
 
   const { tools } = await client.listTools();
   const missing = tools.map((t) => t.name).filter((n) => !used.has(n) && n !== "close_document");

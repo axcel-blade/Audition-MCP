@@ -22,6 +22,14 @@ describe("server", () => {
 
   const open = async () => (await call(client, "open_file", { path: "voice.wav" })).data.id as string;
 
+  it("copies the sound of a video to a new document and closes the video", async () => {
+    writeWav(join(dir, "clip.mp4"), 0.1, tone(440, 0.5));
+    const sound = (await call(client, "open_file", { path: "clip.mp4" })).data;
+    expect(sound.path).toBeNull();
+    const open = (await call(client, "list_documents", {})).data as { id: string }[];
+    expect(open.map((d) => d.id)).toEqual([sound.id]);
+  });
+
   it("describes and annotates every tool", async () => {
     const { tools } = await client.listTools();
     expect(tools).toHaveLength(22);

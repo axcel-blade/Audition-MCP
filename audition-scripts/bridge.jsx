@@ -51,6 +51,18 @@
     if (name === "WaveDocument") return "waveform";
     return name === "MultitrackDocument" ? "multitrack" : "other";
   }
+  /** Audition opens a video as a CompoundDocument with a Document (picture) and a WaveDocument (sound). Only the sound is usable. */
+  function videoPart(doc) {
+    var name = doc.reflect.name;
+    return name === "CompoundDocument" || name === "Document";
+  }
+  function sound(doc) {
+    if (doc.reflect.name !== "CompoundDocument") return doc;
+    for (var i = 0; i < doc.subDocuments.length; i++) {
+      if (kind(doc.subDocuments[i]) === "waveform") return doc.subDocuments[i];
+    }
+    return fail("WRONG_DOCUMENT_TYPE", "The video is open in Audition, but it has no sound.");
+  }
   function find(id, wanted) {
     var docs = app.documents;
     for (var i = 0; i < docs.length; i++) {
@@ -81,9 +93,10 @@
   }
   /** Audition reports a failed save or export as an object with flags. */
   function checkSaved(result) {
+    if (result && result.subDocument === true) fail("WRONG_DOCUMENT_TYPE", "This is the sound of a video. Open the video with open_file, which copies its sound to a new document.");
     var problems = [];
     if (result && typeof result === "object") {
-      var flags = ["error", "fileReadOnly", "folderReadOnly", "internal", "invalidFilename", "invalidSampleType", "invalidSettings", "missingPath", "openDocument", "subDocument"];
+      var flags = ["error", "fileReadOnly", "folderReadOnly", "internal", "invalidFilename", "invalidSampleType", "invalidSettings", "missingPath", "openDocument"];
       for (var i = 0; i < flags.length; i++) if (result[flags[i]] === true) problems.push(flags[i]);
     }
     if (result === false || problems.length) fail("AUDITION_ERROR", "Audition did not write the file" + (problems.length ? ": " + problems.join(", ") : "") + ".");
@@ -173,7 +186,9 @@
   }
   function list() {
     var out = [];
-    for (var i = 0; i < app.documents.length; i++) out.push(summary(app.documents[i]));
+    for (var i = 0; i < app.documents.length; i++) {
+      if (!videoPart(app.documents[i])) out.push(summary(app.documents[i]));
+    }
     return out;
   }
 
@@ -181,14 +196,14 @@
   var WAVE_COMMANDS = { "delete": "Edit.Delete", crop: "Edit.Crop", silence: "Effects.Silence", reverse: "Effects.Reverse", invert: "Effects.Invert", copy_to_new: "Edit.CopyToNew" };
   var OPS = {
     status: function () {
-      return { version: app.version, build: app.buildNumber, documents: app.documents.length };
+      return { version: app.version, build: app.buildNumber, documents: list().length };
     },
     list: list,
     describe: function (a) {
       return describe(find(a.id));
     },
     open: function (a) {
-      return summary(app.openDocument(new DocumentOpenParameter(a.path)));
+      return summary(sound(app.openDocument(new DocumentOpenParameter(a.path))));
     },
     activate: function (a) {
       return summary(active(a.id));
@@ -197,6 +212,7 @@
       var doc = idle(find(a.id));
       var multitrack = kind(doc) === "multitrack";
       if (!doc.path && !a.path) fail("NO_PATH", "This document has never been saved. Pass a path.");
+      if (!a.path && /\.(mp4|mov|avi|mxf)$/i.test(doc.path)) fail("NO_PATH", "This is the sound of a video, which cannot be saved into the video. Open the video with open_file, which copies its sound to a new document.");
       if (!a.path) checkSaved(multitrack ? doc.saveDocument(new MultitrackSaveParameter()) : doc.saveDocument());
       else if (multitrack) checkSaved(doc.saveAsDocument(a.path, new MultitrackSaveAsParameter()));
       else {

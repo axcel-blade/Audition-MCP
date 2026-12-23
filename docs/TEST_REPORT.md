@@ -8,7 +8,7 @@
 | Check | Result |
 |---|---|
 | Type check, lint and build | Pass |
-| 43 tests against a simulated Audition ([TESTING.md](TESTING.md)) | Pass |
+| 46 tests against a simulated Audition ([TESTING.md](TESTING.md)) | Pass |
 | Release ZIP: built, unpacked by the Windows installer and started | Pass |
 
 ## In Audition
@@ -18,6 +18,7 @@
 | Area | Checked |
 |---|---|
 | Files | Open, save, close. Export to WAV, MP3, FLAC, AIFF, OGG and AAC. Conversion to 44.1 kHz, 24-bit and mono, read back from the file |
+| Formats | M4A, WMA, Opus, the sound of MP4, MOV, AVI and MXF videos, and 5.1 WAV: opened, measured and closed. Export to mono, stereo and 5.1 |
 | Measuring | Peak and silence of known signals |
 | Editing | Delete, crop, silence, reverse, invert, copy, undo and redo, favorites, markers, playback |
 | Sessions | Create, add and change tracks and clips, solo, undo, mixdown |
@@ -43,11 +44,11 @@ and WAV. The server measured -12.41 LUFS for the mixdown. FFmpeg measured -12.4 
 | Commands did nothing right after switching documents, because Audition switches only when the script ends | The bridge sends the operation again |
 | Waveforms were reported as sessions: ExtendScript evaluates nested `?:` from the left | Rewritten. A lint rule forbids them. |
 | Centered tracks were 3 dB too quiet in created sessions | Sessions use Audition's logarithmic pan mode |
+| A video opened as a document that the tools could not use or close | `open_file` copies its sound to a new document and closes the video |
 | Measuring long files left Audition's peak files (`.pkf`) in the temporary folder | They go into the server's own temporary folder, which is removed when it ends |
 
 ## Not tested
 
 - A dialog blocking the real Audition. Only the simulated case is tested.
-- 5.1 audio, and opening video, M4A or WMA files
 - Audition versions other than 27.0
 - Audition on macOS, which is not supported

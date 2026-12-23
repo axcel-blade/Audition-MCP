@@ -12,7 +12,8 @@ import { tempFolder } from "../../utils/temp.js";
 
 const FORMATS: Record<string, ExportFormat> = { ".wav": "wav", ".mp3": "mp3", ".flac": "flac", ".aif": "aif", ".aiff": "aif", ".ogg": "ogg", ".aac": "aac" };
 const AUDIO = Object.keys(FORMATS);
-const OPENABLE = [...AUDIO, ".sesx", ".m4a", ".wma", ".opus", ".mp4", ".mov", ".avi", ".mxf"];
+const VIDEO = [".mp4", ".mov", ".avi", ".mxf"];
+const OPENABLE = [...AUDIO, ".sesx", ".m4a", ".wma", ".opus", ...VIDEO];
 
 export function registerFileTools(server: McpServer, ctx: ToolContext): void {
   const { bridge, paths } = ctx;
@@ -47,12 +48,23 @@ export function registerFileTools(server: McpServer, ctx: ToolContext): void {
   defineTool(server, ctx, {
     name: "open_file",
     title: "Open file",
-    description: "Open an audio file, a video's sound or a .sesx session from an allowed folder.",
+    description: "Open an audio file or a .sesx session from an allowed folder. From a video (.mp4, .mov, .avi, .mxf) the sound is copied to a new, unsaved document.",
     input: { path: z.string().min(1).describe("File path. Relative paths start at the first allowed folder") },
     annotations: WRITE,
     handler: async ({ path }) => {
-      const doc = await bridge.run("open", { path: paths.resolve(path, { extensions: OPENABLE, mustExist: true }) });
-      return doc.type === "other" ? doc : bridge.settled(doc.id);
+      const file = paths.resolve(path, { extensions: OPENABLE, mustExist: true });
+      const before = await bridge.run("list", {});
+      const doc = await bridge.run("open", { path: file });
+      if (doc.type === "other") return doc;
+      const ready = await bridge.settled(doc.id);
+      if (!VIDEO.includes(extname(file).toLowerCase())) return ready;
+
+      // Audition refuses to save or export the sound while it is part of a video.
+      const opened = await bridge.run("list", {});
+      await bridge.run("edit_wave", { id: doc.id, command: "copy_to_new", start: 0, end: null });
+      const copy = await bridge.newDocument(opened);
+      if (!before.some((d) => d.id === doc.id)) await bridge.run("close", { id: doc.id });
+      return copy;
     },
   });
 

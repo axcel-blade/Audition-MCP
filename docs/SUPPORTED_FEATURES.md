@@ -4,10 +4,10 @@
 
 | Feature | Supported |
 |---|---|
-| Open WAV, MP3, OGG and `.sesx` files | Yes |
-| Open other formats that Audition reads, such as video | Not tested |
-| Export WAV, MP3, FLAC, AIFF, OGG and AAC, with sample rate, bit depth and mono or stereo | Yes |
-| Export 5.1 | Not tested |
+| Open WAV, MP3, OGG, Opus, M4A, WMA and `.sesx` files | Yes |
+| Open the sound of MP4, MOV, AVI and MXF videos | Yes |
+| Save sound back into a video | No, export it to an audio file |
+| Export WAV, MP3, FLAC, AIFF, OGG and AAC, with sample rate, bit depth and mono, stereo or 5.1 (tested with WAV) | Yes |
 | Loudness (LUFS), peak, RMS, clipping and silence | Yes |
 | Delete, crop, silence, reverse, invert and copy a range | Yes |
 | Effects through favorites | Yes |

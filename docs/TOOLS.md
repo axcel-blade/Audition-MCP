@@ -28,7 +28,7 @@ _Read-only._
 
 ## `open_file`
 
-Open an audio file, a video's sound or a .sesx session from an allowed folder.
+Open an audio file or a .sesx session from an allowed folder. From a video (.mp4, .mov, .avi, .mxf) the sound is copied to a new, unsaved document.
 
 _Makes changes._
 
