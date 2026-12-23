@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.0.1 — 2026-12-23
+
 - The website has the same design as the other MCP projects, with install steps.
 
 ## 1.0.0 — 2026-12-23
