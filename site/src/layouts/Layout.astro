@@ -6,7 +6,7 @@ interface Props {
   title: string;
   description?: string;
 }
-const { title, description = "Work in Audition from Claude, Cursor and other AI assistants." } = Astro.props;
+const { title, description = "Measure, edit, mix and export audio in Adobe Audition from Claude and other AI assistants." } = Astro.props;
 const fullTitle = title === "Audition MCP" ? title : `${title} · Audition MCP`;
 ---
 
@@ -25,11 +25,11 @@ const fullTitle = title === "Audition MCP" ? title : `${title} · Audition MCP`;
     <a class="skip" href="#main">Skip to content</a>
     <header class="topbar">
       <a class="brand" href={href("/")}>
-        <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><rect width="32" height="32" rx="7" fill="currentColor" /><path d="M9 23V9h3l4 6 4-6h3v14h-3v-9l-4 6-4-6v9H9Z" fill="var(--bg)" /></svg>
+        <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><rect width="32" height="32" rx="7" fill="var(--logo-bg)" /><text x="16" y="21.5" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-weight="700" font-size="14" fill="var(--logo-ink)">Au</text></svg>
         Audition MCP
       </a>
       <nav aria-label="Main">
-        <a href={href("/docs/installation/")}>Install</a>
+        <a href={href("/#install")}>Install</a>
         <a href={href("/docs/tools/")}>Tools</a>
         <a href={href("/docs/")}>Docs</a>
         <a href={`${REPO}/releases/latest`} class="pill">v{VERSION}</a>
@@ -41,7 +41,7 @@ const fullTitle = title === "Audition MCP" ? title : `${title} · Audition MCP`;
     </main>
     <footer class="footer">
       <span>Audition MCP v{VERSION} · MIT License</span>
-      <span>Not affiliated with the makers of Audition. Audition is a trademark of its owner.</span>
+      <span>Not affiliated with Adobe. Adobe Audition is a trademark of Adobe Inc.</span>
     </footer>
   </body>
 </html>
