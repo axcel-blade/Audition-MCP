@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.0.2 — 2026-12-23
+
 ### Fixed
 
 - The Windows installer now works on a computer with the default PowerShell script policy, where installing pnpm was blocked.
