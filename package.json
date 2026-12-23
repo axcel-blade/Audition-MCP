@@ -1,6 +1,6 @@
 {
   "name": "audition-mcp",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "MCP server for Adobe Audition: edit audio, build multitrack sessions, mix down, measure and export.",
   "type": "module",
   "main": "dist/index.js",
