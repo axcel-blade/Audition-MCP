@@ -23,7 +23,7 @@ the open Audition and ends. For each operation the adapter:
 ### macOS: panel
 
 Nothing documents that command for macOS, and guessing could start a second Audition. Extension panels are Adobe's documented way to run scripts,
-so `audition-scripts/panel/` is one. Server and panel exchange files in `~/Library/Application Support/AuditionMCP-bridge`:
+so `audition-scripts/panel/` is one. Server and panel exchange files in `~/.audition-mcp/bridge`:
 
 1. The panel writes `status.json` every second. The server checks that it is recent and has the same protocol version.
 2. The server writes `requests/<id>.json`. The panel claims it by deleting it, and has Audition run `bridge.jsx`.

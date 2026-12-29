@@ -28,7 +28,9 @@
     return !fs.rename(path + ".tmp", path).err;
   }
 
-  var root = folder("userData") + "/AuditionMCP-bridge";
+  // The home folder is two levels above the settings folder on Windows and macOS. The settings folder itself does
+  // not work: Windows gives programs that a Store app starts, such as Claude Desktop, their own copy of it.
+  var root = folder("userData").replace(/\/$/, "").split("/").slice(0, -2).join("/") + "/.audition-mcp/bridge";
   var script = folder("extension") + "/bridge.jsx";
 
   function run(id, request) {

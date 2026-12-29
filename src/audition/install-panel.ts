@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { PROJECT_ROOT } from "../config/index.js";
-import { userData } from "./panel-adapter.js";
+import { BRIDGE_FOLDER, userData } from "./panel-adapter.js";
 
 const EXTENSION = "com.axcelblade.auditionmcp";
 /** Files of the panel, and where they are in audition-scripts/. */
@@ -47,6 +47,7 @@ export function panelCommand(args: string[]): string | undefined {
   if (args[0] !== "install-panel") return undefined;
   if (process.platform !== "darwin" && process.platform !== "win32") throw new Error("Audition runs only on macOS and Windows.");
   const lines = [`Panel installed: ${installPanel()}`];
+  mkdirSync(BRIDGE_FOLDER, { recursive: true, mode: 0o700 }); // so that the panel is ready before the server first runs
   const [file, params] = unsignedPanelsCommand();
   if (args.includes("--allow-unsigned")) {
     execFileSync(file, params, { stdio: "ignore" });
