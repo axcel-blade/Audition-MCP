@@ -1,6 +1,7 @@
 # Supported features
 
-"Yes" means it was tested in Audition 27.0 on Windows ([test report](TEST_REPORT.md)).
+"Yes" means it was tested in Audition 27.0 on Windows ([test report](TEST_REPORT.md)). macOS uses the same scripts through a panel, but nothing was tested in
+Audition on a Mac.
 
 | Feature | Supported |
 |---|---|

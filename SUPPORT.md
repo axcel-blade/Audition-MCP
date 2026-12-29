@@ -2,7 +2,7 @@
 
 ## First steps
 
-1. Run diagnostics: `scripts\diagnostics.ps1`.
+1. Run diagnostics: `scripts\diagnostics.ps1` on Windows, `bash scripts/diagnostics.sh` on macOS.
 2. Check [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) and [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
 
 ## Getting help
@@ -15,7 +15,7 @@
 | Results on your Audition version | Audition compatibility issue template |
 | Security problem | [SECURITY.md](SECURITY.md), never a public issue |
 
-Include your Windows, Node.js and Audition versions, your AI client and the diagnostics output.
+Include your operating system, Node.js and Audition versions, your AI client and the diagnostics output.
 Remove private paths before posting.
 
 This is a community project; support is best-effort.

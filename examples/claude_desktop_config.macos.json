@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "audition": {
+      "command": "node",
+      "args": [
+        "/absolute/path/to/Audition-MCP/dist/index.js"
+      ]
+    }
+  }
+}

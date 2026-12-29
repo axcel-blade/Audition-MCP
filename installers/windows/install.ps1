@@ -15,8 +15,11 @@
     AUDITION_MCP_VERSION=1.0.0        install a specific version (default: latest release)
     AUDITION_MCP_DIR=D:\Tools\AuditionMCP   install folder
     AUDITION_MCP_CONFIGURE_CLIENTS=0   do not touch any MCP client config (prints the snippet)
+    AUDITION_MCP_UNINSTALL=1           remove Audition MCP instead of installing it
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File install.ps1 -Version 1.0.0 -NoClients
+.EXAMPLE
+  powershell -ExecutionPolicy Bypass -File install.ps1 -Uninstall
 #>
 [CmdletBinding()]
 param(
@@ -25,7 +28,9 @@ param(
   # Local release zip (used by CI and for offline installs) instead of downloading.
   [string]$Archive,
   # Skip all MCP client configuration.
-  [switch]$NoClients
+  [switch]$NoClients,
+  # Remove Audition MCP, its entries in MCP clients and its panel.
+  [switch]$Uninstall
 )
 $fromSource = $false
 $ErrorActionPreference = 'Stop'
@@ -39,6 +44,8 @@ function Stop-Install($m) { Write-Host "  !!  $m" -ForegroundColor Red; throw $m
 if (-not $InstallDir) { $InstallDir = Join-Path $env:LOCALAPPDATA 'AuditionMCP' }
 $configureClients = (-not $NoClients) -and $env:AUDITION_MCP_CONFIGURE_CLIENTS -ne '0'
 $ServerName = 'audition'
+# The [mcp_servers.audition] table of Codex, with its sub-tables.
+$TomlPattern = '(?ms)^\[mcp_servers\.' + $ServerName + '(?:\.[^\]]*)?\][^\r\n]*\r?\n.*?(?=^\[(?!mcp_servers\.' + $ServerName + '[\].])|\z)'
 
 # ---------------------------------------------------------------- MCP client registration
 function Save-JsonNoBom([string]$Path, $Object) {
@@ -46,6 +53,21 @@ function Save-JsonNoBom([string]$Path, $Object) {
   # Claude Desktop, Cursor, VS Code ...) rejects.
   $text = $Object | ConvertTo-Json -Depth 20
   [IO.File]::WriteAllText($Path, $text + [Environment]::NewLine, (New-Object Text.UTF8Encoding $false))
+}
+
+# Clients that are configured only when they are installed.
+function Get-OptionalClients {
+  $code = 'Code\User\globalStorage'
+  @(
+    @{ Label = 'Cursor'; Path = (Join-Path $env:USERPROFILE '.cursor\mcp.json'); Key = 'mcpServers' },
+    @{ Label = 'Windsurf'; Path = (Join-Path $env:USERPROFILE '.codeium\windsurf\mcp_config.json'); Key = 'mcpServers' },
+    @{ Label = 'Gemini CLI'; Path = (Join-Path $env:USERPROFILE '.gemini\settings.json'); Key = 'mcpServers' },
+    @{ Label = 'Cline'; Path = (Join-Path $env:APPDATA "$code\saoudrizwan.claude-dev\settings\cline_mcp_settings.json"); Key = 'mcpServers' },
+    @{ Label = 'Roo Code'; Path = (Join-Path $env:APPDATA "$code\rooveterinaryinc.roo-cline\settings\mcp_settings.json"); Key = 'mcpServers' },
+    # VS Code / Insiders (Copilot agent mode) use "servers" with an explicit type.
+    @{ Label = 'VS Code'; Path = (Join-Path $env:APPDATA 'Code\User\mcp.json'); Key = 'servers' },
+    @{ Label = 'VS Code Insiders'; Path = (Join-Path $env:APPDATA 'Code - Insiders\User\mcp.json'); Key = 'servers' }
+  )
 }
 
 # Merge our entry into <RootKey> of a JSON config. Clients that are not installed (folder missing)
@@ -95,17 +117,9 @@ function Register-McpClients([string]$Entry) {
       if (Set-JsonMcpServer 'Claude Desktop (Store)' (Join-Path $pkg.FullName 'LocalCache\Roaming\Claude\claude_desktop_config.json') 'mcpServers' $std -Create) { $done.Add('Claude Desktop (Store)') }
     }
   }
-  $clients = @(
-    @('Cursor', (Join-Path $env:USERPROFILE '.cursor\mcp.json'), 'mcpServers', $std),
-    @('Windsurf', (Join-Path $env:USERPROFILE '.codeium\windsurf\mcp_config.json'), 'mcpServers', $std),
-    @('Gemini CLI', (Join-Path $env:USERPROFILE '.gemini\settings.json'), 'mcpServers', $std),
-    @('Cline', (Join-Path $env:APPDATA 'Code\User\globalStorage\saoudrizwan.claude-dev\settings\cline_mcp_settings.json'), 'mcpServers', $std),
-    @('Roo Code', (Join-Path $env:APPDATA 'Code\User\globalStorage\rooveterinaryinc.roo-cline\settings\mcp_settings.json'), 'mcpServers', $std),
-    # VS Code / Insiders (Copilot agent mode) use "servers" with an explicit type.
-    @('VS Code', (Join-Path $env:APPDATA 'Code\User\mcp.json'), 'servers', $vsc),
-    @('VS Code Insiders', (Join-Path $env:APPDATA 'Code - Insiders\User\mcp.json'), 'servers', $vsc)
-  )
-  foreach ($c in $clients) { if (Set-JsonMcpServer $c[0] $c[1] $c[2] $c[3]) { $done.Add($c[0]) } }
+  foreach ($c in Get-OptionalClients) {
+    if (Set-JsonMcpServer $c.Label $c.Path $c.Key $(if ($c.Key -eq 'servers') { $vsc } else { $std })) { $done.Add($c.Label) }
+  }
 
   # CLI-managed clients. AUDITION_MCP_SKIP_CLI_CLIENTS=1 skips the CLIs (tests).
   $useCli = $env:AUDITION_MCP_SKIP_CLI_CLIENTS -ne '1'
@@ -123,9 +137,8 @@ function Register-McpClients([string]$Entry) {
   if (-not $codexDone -and (Test-Path (Split-Path $toml))) {
     $text = ''
     if (Test-Path $toml) { $text = [IO.File]::ReadAllText($toml); Copy-Item $toml "$toml.audition-mcp.bak" -Force }
-    # Replace a previous [mcp_servers.audition] table (and its sub-tables) so reinstalls update the path.
-    $pattern = '(?ms)^\[mcp_servers\.' + $ServerName + '(?:\.[^\]]*)?\][^\r\n]*\r?\n.*?(?=^\[(?!mcp_servers\.' + $ServerName + '[\].])|\z)'
-    $text = [regex]::Replace($text, $pattern, '').TrimEnd()
+    # Replace a previous table so reinstalls update the path.
+    $text = [regex]::Replace($text, $TomlPattern, '').TrimEnd()
     if ($text) { $text += "`n`n" }
     $p = $Entry -replace '\\', '/'
     $text += "[mcp_servers.$ServerName]`ncommand = `"node`"`nargs = [`"$p`"]`nenv = { AUDITION_ADAPTER = `"auto`" }`n"
@@ -135,6 +148,102 @@ function Register-McpClients([string]$Entry) {
   }
   return ,$done
 }
+
+# ---------------------------------------------------------------- uninstall
+function ConvertTo-PlainPath([string]$Path) { return ($Path -replace '[\\/]+', '/').ToLowerInvariant() }
+
+# Removes our entry from a JSON config, if it starts the server that is being removed.
+function Remove-JsonMcpServer([string]$Label, [string]$ConfigPath, [string]$RootKey, [string]$Entry) {
+  if (-not (Test-Path $ConfigPath)) { return }
+  $raw = [IO.File]::ReadAllText($ConfigPath)
+  if ($raw -notmatch "`"$ServerName`"") { return }
+  try { $json = $raw | ConvertFrom-Json -ErrorAction Stop } catch {
+    Write-Warning "${Label}: $ConfigPath is not plain JSON. Remove '$ServerName' there yourself."
+    return
+  }
+  $servers = $json.$RootKey
+  if (-not $servers -or -not $servers.PSObject.Properties[$ServerName]) { return }
+  if ((ConvertTo-PlainPath "$($servers.$ServerName.args)") -ne (ConvertTo-PlainPath $Entry)) {
+    Write-Warning "${Label}: kept '$ServerName', because it starts another copy of the server ($ConfigPath)."
+    return
+  }
+  Copy-Item $ConfigPath "$ConfigPath.audition-mcp.bak" -Force
+  $servers.PSObject.Properties.Remove($ServerName)
+  Save-JsonNoBom $ConfigPath $json
+  Write-Ok "$Label ($ConfigPath)"
+}
+
+function Unregister-McpClients([string]$Entry) {
+  Remove-JsonMcpServer 'Claude Desktop' (Join-Path $env:APPDATA 'Claude\claude_desktop_config.json') 'mcpServers' $Entry
+  $pkgs = Join-Path $env:LOCALAPPDATA 'Packages'
+  if (Test-Path $pkgs) {
+    foreach ($pkg in (Get-ChildItem $pkgs -Directory -Filter 'Claude_*' -ErrorAction SilentlyContinue)) {
+      Remove-JsonMcpServer 'Claude Desktop (Store)' (Join-Path $pkg.FullName 'LocalCache\Roaming\Claude\claude_desktop_config.json') 'mcpServers' $Entry
+    }
+  }
+  foreach ($c in Get-OptionalClients) { Remove-JsonMcpServer $c.Label $c.Path $c.Key $Entry }
+  if ($env:AUDITION_MCP_SKIP_CLI_CLIENTS -ne '1' -and (Get-Command claude -ErrorAction SilentlyContinue)) {
+    $old = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+    try { $known = (& claude mcp get $ServerName 2>$null) -join ' ' } catch { $known = '' } finally { $ErrorActionPreference = $old }
+    if ((ConvertTo-PlainPath $known).Contains((ConvertTo-PlainPath $Entry)) -and (Invoke-Quiet { claude mcp remove --scope user $ServerName })) { Write-Ok 'Claude Code (user scope)' }
+  }
+  $toml = Join-Path $env:USERPROFILE '.codex\config.toml'
+  if (Test-Path $toml) {
+    $text = [IO.File]::ReadAllText($toml)
+    $table = [regex]::Match($text, $TomlPattern).Value
+    if ($table -and (ConvertTo-PlainPath $table).Contains((ConvertTo-PlainPath $Entry))) {
+      Copy-Item $toml "$toml.audition-mcp.bak" -Force
+      [IO.File]::WriteAllText($toml, [regex]::Replace($text, $TomlPattern, '').TrimEnd() + "`n", (New-Object Text.UTF8Encoding $false))
+      Write-Ok "Codex ($toml)"
+    } elseif ($table) { Write-Warning "Codex: kept '$ServerName', because it starts another copy of the server ($toml)." }
+  }
+}
+
+function Uninstall-Server {
+  if (-not (Test-Path $InstallDir)) { Stop-Install "Audition MCP is not installed in $InstallDir. For another folder use -InstallDir or AUDITION_MCP_DIR." }
+  $dir = (Resolve-Path $InstallDir).Path
+  $package = Join-Path $dir 'package.json'
+  # Never delete a folder that is not ours, or somebody's source code.
+  $name = if (Test-Path $package) { (Get-Content $package -Raw | ConvertFrom-Json).name }
+  if ($name -ne 'audition-mcp') { Stop-Install "$dir does not hold Audition MCP. Nothing was removed." }
+  if (Test-Path (Join-Path $dir '.git')) { Stop-Install "$dir is a source checkout. Nothing was removed. Delete it yourself." }
+
+  if ($configureClients) {
+    Write-Step 'Removing from MCP clients'
+    Unregister-McpClients (Join-Path $dir 'dist\index.js')
+  }
+  foreach ($item in @(Get-Item @(
+    "$env:APPDATA\Adobe\CEP\extensions\com.axcelblade.auditionmcp",
+    "$env:APPDATA\AuditionMCP-bridge"
+  ) -Force -ErrorAction SilentlyContinue)) {
+    Remove-Item $item.FullName -Recurse -Force
+    Write-Ok "Removed $($item.FullName)"
+  }
+
+  Write-Step "Removing $dir"
+  $output = Join-Path $dir 'output'
+  $keepOutput = [bool](Get-ChildItem $output -Recurse -File -Force -ErrorAction SilentlyContinue | Where-Object { $_.Name -ne '.gitkeep' })
+  try {
+    Get-ChildItem $dir -Force | Where-Object { -not ($keepOutput -and $_.Name -eq 'output') } | Remove-Item -Recurse -Force
+    if (-not $keepOutput) { Remove-Item $dir -Recurse -Force }
+  } catch { Stop-Install "Some files are in use. Quit your AI clients and run this again. ($_)" }
+
+  Write-Host ''
+  Write-Host 'Audition MCP was removed. Restart your AI clients.' -ForegroundColor Green
+  if ($keepOutput) { Write-Host "Kept, because it has files: $output" }
+  Write-Host 'Not touched: your files in Documents, Node.js, pnpm, and the .audition-mcp.bak copies of client configs.'
+  $debug = (Get-ItemProperty 'HKCU:\Software\Adobe\CSXS.12' -ErrorAction SilentlyContinue).PlayerDebugMode
+  if ($debug -eq '1') {
+    Write-Host 'Adobe applications may still load unsigned panels. If no other panel needs that, turn it off with:'
+    Write-Host '  Remove-ItemProperty HKCU:\Software\Adobe\CSXS.12 PlayerDebugMode'
+  }
+}
+
+if ($Uninstall -or $env:AUDITION_MCP_UNINSTALL -eq '1') {
+  Uninstall-Server
+  return
+}
+
 [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
 
 # ---------------------------------------------------------------- prerequisites

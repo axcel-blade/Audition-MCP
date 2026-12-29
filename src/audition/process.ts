@@ -35,7 +35,7 @@ export function parseProcesses(output: string): RunningAudition | undefined {
  */
 export async function findAudition(): Promise<RunningAudition> {
   if (process.platform !== "win32") {
-    throw new ToolError("BRIDGE_UNAVAILABLE", "This server controls Audition on Windows only.");
+    throw new ToolError("BRIDGE_UNAVAILABLE", "Audition's command line is used only on Windows. Remove AUDITION_CONNECTION=command.");
   }
   if (cached && alive(cached.pid)) return cached;
   // Oldest first: a short-lived second process may be passing on a script.

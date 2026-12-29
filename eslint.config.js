@@ -19,6 +19,12 @@ export default tseslint.config(
     rules: { "no-undef": "off", "no-nested-ternary": "error", "no-var": "off", "@typescript-eslint/no-unused-vars": "off" },
   },
   {
+    // The panel runs in the browser that Adobe applications contain.
+    files: ["audition-scripts/panel/*.js"],
+    languageOptions: { sourceType: "script", globals: { window: "readonly", document: "readonly", setInterval: "readonly" } },
+    rules: { "no-var": "off" },
+  },
+  {
     files: ["scripts/**/*.{ts,mjs}", "tests/**"],
     languageOptions: { globals: { console: "readonly", process: "readonly", fetch: "readonly", setTimeout: "readonly", URL: "readonly" } },
     rules: { "no-console": "off", "@typescript-eslint/no-explicit-any": "off" },

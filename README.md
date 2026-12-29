@@ -10,25 +10,35 @@
 [![MCP](https://img.shields.io/badge/protocol-MCP-555)](docs/ARCHITECTURE.md)
 [![Local only](https://img.shields.io/badge/bridge-local%20script-555)](SECURITY.md)
 
-An MCP server that lets AI assistants (Claude Desktop, Claude Code, Cursor, any MCP client) work in **Adobe Audition** on Windows:
+An MCP server that lets AI assistants (Claude Desktop, Claude Code, Cursor, any MCP client) work in **Adobe Audition** on Windows and macOS:
 measure and edit recordings, apply effects, build multitrack sessions and export them.
 This project is not affiliated with Adobe.
 
 ```
-AI client ──stdio──> MCP server ──script file──> Audition (open on your computer)
+AI client ──stdio──> MCP server ──script file (Windows) or panel (macOS)──> Audition (open on your computer)
 ```
 
-Nothing is installed in Audition and no network port is opened. The server uses the Audition you have open and never starts it.
+> **macOS is untested in Audition.** Its connection passes automated tests only. Reports are welcome ([test report](docs/TEST_REPORT.md)).
+
+No network port is opened. On Windows nothing is installed in Audition; on macOS a small panel is. The server uses the Audition you have open and never starts it.
 
 ## Install
 
-You need Windows, Audition, Node.js 20.12+ and pnpm. In PowerShell:
+You need Audition, Node.js 20.12+ and pnpm.
+
+Windows (PowerShell):
 
 ```powershell
 irm https://axcel-blade.github.io/Audition-MCP/install.ps1 | iex
 ```
 
-Then open Audition, restart your AI client and ask: *"Check the Audition status."*
+macOS (Terminal):
+
+```bash
+curl -fsSL https://axcel-blade.github.io/Audition-MCP/install.sh | bash
+```
+
+Then open Audition (on macOS also **Window > Extensions > Audition MCP**), restart your AI client and ask: *"Check the Audition status."*
 To install from source, see [docs/INSTALLATION.md](docs/INSTALLATION.md).
 
 ## Tools
