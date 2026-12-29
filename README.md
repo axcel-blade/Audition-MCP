@@ -18,7 +18,7 @@ This project is not affiliated with Adobe.
 AI client ──stdio──> MCP server ──script file (Windows) or panel (macOS)──> Audition (open on your computer)
 ```
 
-> **macOS is untested in Audition.** Its connection passes automated tests only. Reports are welcome ([test report](docs/TEST_REPORT.md)).
+> **macOS is untested in Audition.** Its panel was tested in Audition on Windows only. Reports are welcome ([test report](docs/TEST_REPORT.md)).
 
 No network port is opened. On Windows nothing is installed in Audition; on macOS a small panel is. The server uses the Audition you have open and never starts it.
 
