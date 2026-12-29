@@ -4,6 +4,7 @@ import { href, REPO, toolCount, VERSION } from "../lib/docs";
 
 const site = (Astro.site?.href ?? "").replace(/\/$/, "") + import.meta.env.BASE_URL.replace(/\/$/, "");
 const win = `irm ${site}/install.ps1 | iex`;
+const mac = `curl -fsSL ${site}/install.sh | bash`;
 const tools = toolCount();
 ---
 <Layout title="Audition MCP">
@@ -34,6 +35,16 @@ const tools = toolCount();
         <div class="cmd"><code>{win}</code><button type="button" data-copy={win}>Copy</button></div>
       </div>
       <div class="card">
+        <h3>macOS</h3>
+        <p>Untested in Audition on a Mac. Installs to <code>~/Library/Application Support/AuditionMCP</code>, with a small panel for Audition.</p>
+        <ol class="steps">
+          <li>Open <strong>Terminal</strong>, paste the command below and press <kbd>Return</kbd>.</li>
+          <li>Read what it asks about unsigned panels, and answer.</li>
+          <li>In Audition, open <strong>Window &gt; Extensions &gt; Audition MCP</strong> and keep it open.</li>
+        </ol>
+        <div class="cmd"><code>{mac}</code><button type="button" data-copy={mac}>Copy</button></div>
+      </div>
+      <div class="card">
         <h3>After install</h3>
         <ol class="steps">
           <li>Open <strong>Adobe Audition</strong>. The server uses the Audition you have open and never starts it.</li>
@@ -45,8 +56,8 @@ const tools = toolCount();
     </div>
     <p class="note">
       Configures every MCP client it finds: Claude Desktop, Claude Code, Cursor, Windsurf, VS Code (Copilot), Cline, Roo Code,
-      Gemini CLI and Codex. Existing configs are merged, with a backup. Script: <a href={href("/install.ps1")}>install.ps1</a>.
-      {" "}<a href={href("/docs/clients/#clients-the-installer-configures")}>Details</a>. macOS is <a href={href("/docs/limitations/")}>not supported</a>.
+      Gemini CLI and Codex. Existing configs are merged, with a backup. Scripts: <a href={href("/install.ps1")}>install.ps1</a>, <a href={href("/install.sh")}>install.sh</a>.
+      {" "}<a href={href("/docs/clients/#clients-the-installers-configure")}>Details</a>, <a href={href("/docs/limitations/")}>limitations</a>.
     </p>
 
     <div class="card stack">

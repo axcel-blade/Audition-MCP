@@ -81,3 +81,22 @@ jobs:
           name: audition-mcp
           path: audition-mcp.zip
           retention-days: 14
+
+  macos:
+    name: Build & test (macOS)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm build
+      - run: pnpm test
+        env:
+          LOG_LEVEL: error
+      - name: Shell script syntax
+        run: for f in scripts/*.sh installers/macos/*.sh; do bash -n "$f"; done

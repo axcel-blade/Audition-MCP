@@ -5,7 +5,8 @@ Ready-made files are in [`examples/`](https://github.com/axcel-blade/Audition-MC
 
 ## Claude Desktop
 
-Add this to `%APPDATA%\Claude\claude_desktop_config.json`.
+Add this to `%APPDATA%\Claude\claude_desktop_config.json` on Windows and
+`~/Library/Application Support/Claude/claude_desktop_config.json` on macOS. On macOS write paths like `/Users/you/Audition-MCP/dist/index.js`.
 `env` is optional ([CONFIGURATION.md](CONFIGURATION.md)):
 
 ```json
@@ -46,8 +47,8 @@ command = "node"
 args = ["C:/path/to/Audition-MCP/dist/index.js"]
 ```
 
-## Clients the installer configures
+## Clients the installers configure
 
-The one-line installer adds the server to every client it finds: Claude Desktop, Claude Code, Cursor, Windsurf, VS Code and
+The one-line installers add the server to every client it finds: Claude Desktop, Claude Code, Cursor, Windsurf, VS Code and
 VS Code Insiders, Cline, Roo Code, Gemini CLI and Codex. Other servers and settings are kept, and each changed file is first
 backed up with the ending `.audition-mcp.bak`.

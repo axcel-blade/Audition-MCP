@@ -64,4 +64,4 @@ Audition limits decoded M4A audio to 0 dBFS, so peaks above that are not reporte
 
 - A dialog blocking the real Audition. Only the simulated case is tested.
 - Audition versions other than 27.0
-- Audition on macOS, which is not supported
+- **Audition on macOS.** The panel passes automated tests with a simulated Audition. It was never loaded by a real Audition, on macOS or Windows.

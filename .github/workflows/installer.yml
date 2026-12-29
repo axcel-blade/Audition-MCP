@@ -1,7 +1,7 @@
 name: Installer
 
-# Builds the release package, installs it with the one-line installer on a clean Windows
-# runner (no Audition there: the smoke test uses the mock adapter), checks upgrades
+# Builds the release package, installs it with the one-line installers on clean Windows and
+# macOS runners (no Audition there: the smoke test uses the mock adapter), checks upgrades
 # keep user settings, and that the Claude Desktop config is merged, not replaced.
 
 on:
@@ -114,3 +114,68 @@ jobs:
           Get-Content installers\windows\install.ps1 -Raw | Invoke-Expression
           node (Join-Path $env:AUDITION_MCP_DIR 'scripts\smoke-install.mjs')
           if ($LASTEXITCODE -ne 0) { exit 1 }
+
+  macos:
+    name: macOS installer
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: node scripts/pack-release.mjs
+
+      - name: Shell syntax
+        run: bash -n installers/macos/install.sh
+
+      - name: Install (fresh) and register MCP clients
+        env:
+          AUDITION_MCP_SKIP_CLI_CLIENTS: "1"
+        run: |
+          ZIP="$(ls release/audition-mcp-*.zip)"
+          DIR="$RUNNER_TEMP/imcp"
+          SUP="$HOME/Library/Application Support"
+          CFG="$SUP/Claude/claude_desktop_config.json"
+          mkdir -p "$SUP/Claude" "$HOME/.cursor" "$SUP/Code/User" "$HOME/.codex"
+          echo '{"mcpServers":{"other":{"command":"x"}},"theme":"dark"}' > "$CFG"
+          echo '{"mcpServers":{"other":{"command":"x"}}}' > "$HOME/.cursor/mcp.json"
+          printf '// comment\n{"servers":{}}\n' > "$SUP/Code/User/mcp.json"
+          printf '[mcp_servers.audition]\ncommand = "old"\n' > "$HOME/.codex/config.toml"
+          bash installers/macos/install.sh --archive "$ZIP" --dir "$DIR"
+          node "$DIR/scripts/smoke-install.mjs"
+          node -e 'for (const f of process.argv.slice(1)) { const c = require(f); if (!c.mcpServers.other || !c.mcpServers["audition"]) throw new Error(f + " not merged"); } if (require(process.argv[1]).theme !== "dark") throw new Error("claude settings lost")' "$CFG" "$HOME/.cursor/mcp.json"
+          grep -q comment "$SUP/Code/User/mcp.json"
+          if grep -q old "$HOME/.codex/config.toml"; then echo "old Codex entry left"; exit 1; fi
+          test "$(grep -c '^\[mcp_servers.audition\]' "$HOME/.codex/config.toml")" = 1
+          test -f "$CFG.audition-mcp.bak"
+          test -f "$SUP/Adobe/CEP/extensions/com.axcelblade.auditionmcp/bridge.jsx"
+          # Only the user may turn on unsigned panels.
+          if defaults read com.adobe.CSXS.12 PlayerDebugMode 2>/dev/null; then echo "unsigned panels were allowed without asking"; exit 1; fi
+          bash "$DIR/scripts/diagnostics.sh"
+
+      - name: Upgrade keeps .env; --no-clients leaves configs alone
+        run: |
+          ZIP="$(ls release/audition-mcp-*.zip)"
+          DIR="$RUNNER_TEMP/imcp"
+          CFG="$HOME/Library/Application Support/Claude/claude_desktop_config.json"
+          BEFORE="$(shasum "$CFG")"
+          echo 'LOG_LEVEL=warn # user setting' > "$DIR/.env"
+          bash installers/macos/install.sh --archive "$ZIP" --dir "$DIR" --no-clients
+          grep -q 'user setting' "$DIR/.env"
+          test "$(shasum "$CFG")" = "$BEFORE"
+          node "$DIR/scripts/smoke-install.mjs"
+
+      - name: Install the latest published release (download + checksum)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          # Nothing to download until the first GitHub release is published: skip instead of failing.
+          code="$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $GITHUB_TOKEN" "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/latest")"
+          if [ "$code" = 404 ]; then echo "::notice::No published release yet; skipping the download install test."; exit 0; fi
+          # --no-panel: releases before macOS support have no panel to install.
+          AUDITION_MCP_CONFIGURE_CLIENTS=0 bash installers/macos/install.sh --dir "$RUNNER_TEMP/imcp-latest" --no-panel
+          node "$RUNNER_TEMP/imcp-latest/scripts/smoke-install.mjs"
