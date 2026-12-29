@@ -1,10 +1,17 @@
 import { execFileSync } from "node:child_process";
-import { copyFileSync, cpSync, existsSync, rmSync } from "node:fs";
-import { join } from "node:path";
+import { copyFileSync, existsSync, mkdirSync, rmSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { PROJECT_ROOT } from "../config/index.js";
 import { userData } from "./panel-adapter.js";
 
 const EXTENSION = "com.axcelblade.auditionmcp";
+/** Files of the panel, and where they are in audition-scripts/. */
+const FILES: Record<string, string> = {
+  "CSXS/manifest.xml": "panel/CSXS/manifest.xml",
+  "index.html": "panel/index.html",
+  "panel.js": "panel/panel.js",
+  "bridge.jsx": "bridge.jsx",
+};
 /** The version of Adobe's extension system in current Audition versions. */
 const CSXS = "CSXS.12";
 
@@ -12,8 +19,11 @@ const CSXS = "CSXS.12";
 export function installPanel(base = userData()): string {
   const target = join(base, "Adobe", "CEP", "extensions", EXTENSION);
   rmSync(target, { recursive: true, force: true });
-  cpSync(join(PROJECT_ROOT, "audition-scripts", "panel"), target, { recursive: true });
-  copyFileSync(join(PROJECT_ROOT, "audition-scripts", "bridge.jsx"), join(target, "bridge.jsx"));
+  // Not cpSync: on Windows, Node.js 22 copies to the wrong folder when the path has letters such as "ü".
+  for (const [to, from] of Object.entries(FILES)) {
+    mkdirSync(dirname(join(target, to)), { recursive: true });
+    copyFileSync(join(PROJECT_ROOT, "audition-scripts", from), join(target, to));
+  }
   return target;
 }
 
