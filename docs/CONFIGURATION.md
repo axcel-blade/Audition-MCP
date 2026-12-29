@@ -24,6 +24,7 @@ To add the server to a client, see [CLIENTS.md](CLIENTS.md).
 | `-InstallDir D:\Tools\AuditionMCP` | `--dir ~/tools/audition` | `AUDITION_MCP_DIR` | Install folder |
 | `-Archive file.zip` | `--archive file.zip` | | Install from a local release ZIP |
 | `-NoClients` | `--no-clients` | `AUDITION_MCP_CONFIGURE_CLIENTS=0` | Leave MCP client configs alone |
+| `-Uninstall` | `--uninstall` | `AUDITION_MCP_UNINSTALL=1` | Remove Audition MCP ([details](INSTALLATION.md#uninstall)) |
 | | `--no-panel` | `AUDITION_MCP_INSTALL_PANEL=0` | Do not install the panel |
 | | `--allow-unsigned` | `AUDITION_MCP_ALLOW_UNSIGNED=1` | Let Adobe applications load unsigned panels, without asking |
 

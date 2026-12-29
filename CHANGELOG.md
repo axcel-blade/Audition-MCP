@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The installers can remove Audition MCP again: `-Uninstall` on Windows, `--uninstall` on macOS.
 - macOS support, **not yet tested in Audition on a Mac**: a panel that connects the server to Audition, a one-line installer, diagnostics and
   client configs. Commands `install-panel` and `remove-panel`, and the setting `AUDITION_CONNECTION`.
 

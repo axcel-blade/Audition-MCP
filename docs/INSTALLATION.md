@@ -69,3 +69,25 @@ defaults delete com.adobe.CSXS.12 PlayerDebugMode
 
 Open Audition, restart your MCP client and ask: *"Check the Audition status."* If it fails, run `scripts\diagnostics.ps1`
 (macOS: `bash scripts/diagnostics.sh`) and see [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
+
+## Uninstall
+
+Quit your AI clients first. The installer also removes what it installed.
+
+Windows (PowerShell):
+
+```powershell
+& ([scriptblock]::Create((irm https://axcel-blade.github.io/Audition-MCP/install.ps1))) -Uninstall
+```
+
+macOS (Terminal):
+
+```bash
+curl -fsSL https://axcel-blade.github.io/Audition-MCP/install.sh | bash -s -- --uninstall
+```
+
+This removes the install folder, its `audition` entries in your MCP clients, and its panel in Audition. Client entries that start another copy of the server
+stay, and so do your documents, files in the install folder's `output`, Node.js and pnpm. For a custom folder, add
+`-InstallDir` (macOS: `--dir`).
+
+If you installed from source, remove the `audition` entry from your clients and what the server put in Audition, then delete the project folder.
