@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.1.0 — 2026-12-29
+
 - The website has instructions to uninstall, for Windows and macOS.
 - The installers can remove Audition MCP again: `-Uninstall` on Windows, `--uninstall` on macOS.
 - macOS support, **not yet tested in Audition on a Mac**: a panel that connects the server to Audition, a one-line installer, diagnostics and
