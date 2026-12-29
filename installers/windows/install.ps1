@@ -214,7 +214,7 @@ function Uninstall-Server {
   }
   foreach ($item in @(Get-Item @(
     "$env:APPDATA\Adobe\CEP\extensions\com.axcelblade.auditionmcp",
-    "$env:APPDATA\AuditionMCP-bridge"
+    "$env:USERPROFILE\.audition-mcp"
   ) -Force -ErrorAction SilentlyContinue)) {
     Remove-Item $item.FullName -Recurse -Force
     Write-Ok "Removed $($item.FullName)"

@@ -13,7 +13,10 @@ const POLL_MS = 25;
 const ALIVE_MS = 10_000;
 const LEFTOVER_MS = 60 * 60 * 1000;
 
-/** The user's settings folder, which the panel calls "userData". */
+/** Where server and panel exchange files. Not in the settings folder: Windows gives Store apps their own copy of it. */
+export const BRIDGE_FOLDER = join(homedir(), ".audition-mcp", "bridge");
+
+/** The user's settings folder, where Adobe applications look for panels. */
 export function userData(platform = process.platform, env = process.env, home = homedir()): string {
   return platform === "darwin" ? join(home, "Library", "Application Support") : (env.APPDATA ?? join(home, "AppData", "Roaming"));
 }
@@ -30,7 +33,7 @@ export class PanelAdapter implements AuditionAdapter {
   private readonly requests: string;
   private readonly responses: string;
 
-  constructor(private readonly root = join(userData(), "AuditionMCP-bridge")) {
+  constructor(private readonly root = BRIDGE_FOLDER) {
     this.requests = join(root, "requests");
     this.responses = join(root, "responses");
   }

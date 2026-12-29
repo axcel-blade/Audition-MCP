@@ -17,7 +17,7 @@ let timers: NodeJS.Timeout[];
 
 beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), "panel test ü-"));
-  root = join(dir, "AuditionMCP-bridge");
+  root = join(dir, ".audition-mcp", "bridge");
   timers = [];
 });
 afterEach(() => {
@@ -68,7 +68,7 @@ function openPanel(options: { scriptFails?: boolean; hangs?: boolean } = {}): vo
         stat: (p: string) => attempt(() => statSync(p)),
       },
     },
-    __adobe_cep__: { getSystemPath: (name: string) => url(name === "userData" ? dir : join(dir, "extension")), evalScript },
+    __adobe_cep__: { getSystemPath: (name: string) => url(name === "userData" ? join(dir, "AppData", "Roaming") : join(dir, "extension")), evalScript },
   };
   runInContext(PANEL, createContext({
     window,

@@ -15,7 +15,7 @@ if pgrep -f "MacOS/Adobe Audition" >/dev/null; then echo "Audition: running"; el
 if [[ -f "$SUP/Adobe/CEP/extensions/com.axcelblade.auditionmcp/bridge.jsx" ]]; then echo "Panel: installed"; else echo "Panel: not installed (run: node \"$ROOT/dist/index.js\" install-panel)"; fi
 if [[ "$(defaults read com.adobe.CSXS.12 PlayerDebugMode 2>/dev/null)" == "1" ]]; then echo "Unsigned panels: allowed"; else echo "Unsigned panels: not allowed, so Audition does not load the panel (docs/INSTALLATION.md)"; fi
 
-STATUS="$SUP/AuditionMCP-bridge/status.json"
+STATUS="$HOME/.audition-mcp/bridge/status.json"
 if [[ ! -f "$STATUS" ]]; then
   echo "Connection: the panel has never run. Open Window > Extensions > Audition MCP in Audition."
 elif node -e 'const s = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")); process.exit(Date.now() - s.time < 10000 ? 0 : 1)' "$STATUS"; then

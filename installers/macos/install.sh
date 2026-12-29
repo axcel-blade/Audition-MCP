@@ -168,7 +168,7 @@ uninstall() {
   local extra SUP="$HOME/Library/Application Support"
   for extra in \
     "$SUP/Adobe/CEP/extensions/com.axcelblade.auditionmcp" \
-    "$SUP/AuditionMCP-bridge"; do
+    "$HOME/.audition-mcp"; do
     [[ -e "$extra" ]] || continue
     rm -rf "$extra"
     ok "Removed $extra"

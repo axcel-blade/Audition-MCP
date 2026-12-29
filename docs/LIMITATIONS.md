@@ -11,7 +11,7 @@
 
 ## From this server
 
-- macOS support was not tested in Audition on a Mac. It passes automated tests only.
+- macOS support was not tested in Audition on a Mac. Its panel was tested in Audition on Windows only.
 - On macOS the server needs the Audition MCP panel to be open. The panel is not signed by an authority Adobe trusts, so Adobe applications must be
   set to load unsigned panels, which applies to every panel ([INSTALLATION.md](INSTALLATION.md#macos-panel)).
 - Tested with Audition 27.0. See the [test report](TEST_REPORT.md) for what was not tested.
