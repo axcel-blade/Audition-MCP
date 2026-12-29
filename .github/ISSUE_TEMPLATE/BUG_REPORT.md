@@ -26,7 +26,7 @@ assignees: ""
 
 ## Environment
 
-- Windows version:
+- Windows or macOS version:
 - Node.js (`node -v`):
 - pnpm (`pnpm -v`):
 - Audition version:

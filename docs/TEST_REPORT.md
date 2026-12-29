@@ -50,6 +50,21 @@ stereo, 31 seconds to 49 minutes long, with accents and apostrophes in the names
 
 Audition limits decoded M4A audio to 0 dBFS, so peaks above that are not reported for M4A files. FFmpeg measured +1.0 dBFS for one song.
 
+## Through the panel
+
+On 2026-12-29 the panel, which connects the server to Audition on macOS, was tested in Audition 27.0.1 **on Windows**, with
+`AUDITION_CONNECTION=panel`. Node.js 26.3.1.
+
+| Checked | Result |
+|---|---|
+| Audition lists the panel under **Window > Extensions** and loads it, with unsigned panels allowed | Pass |
+| `pnpm test:e2e`: all 22 tools through the panel | Pass |
+| Server started by the Claude desktop app, which Windows gives its own copy of the settings folder | Reaches the panel |
+| The two recordings above, in a folder with "ü" and spaces: loudness compared with FFmpeg | Same to 0.1 LU |
+| Session of both recordings with a fade, mixed down and exported to WAV and MP3 | Pass. The WAV has the loudness the server measured. |
+| Panel closed | The server says that the panel is not running and how to open it |
+| `remove-panel` | Removes the panel |
+
 ## Problems found in Audition and fixed
 
 | Problem | Now |
@@ -64,4 +79,4 @@ Audition limits decoded M4A audio to 0 dBFS, so peaks above that are not reporte
 
 - A dialog blocking the real Audition. Only the simulated case is tested.
 - Audition versions other than 27.0
-- Audition on macOS, which is not supported
+- **Audition on macOS.** The panel was tested in Audition on Windows only. The macOS installer runs in CI, without Audition.

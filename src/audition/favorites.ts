@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import { homedir } from "node:os";
 import { join } from "node:path";
 import { ToolError } from "../utils/errors.js";
 
@@ -13,9 +14,14 @@ export function parseFavorites(xml: string): string[] {
   return [...new Set(names.map((m) => unescapeXml(m[1]!)))];
 }
 
+/** Where Audition keeps the settings of each version. */
+export function settingsFolder(platform = process.platform, env = process.env, home = homedir()): string {
+  return platform === "darwin" ? join(home, "Library", "Preferences") : (env.APPDATA ?? "");
+}
+
 /** Audition cannot list its favorites to scripts, so they are read from its settings folder. */
-export async function readFavorites(version: string, appData = process.env.APPDATA ?? ""): Promise<string[]> {
-  const file = join(appData, "Adobe", "Audition", version.split(".").slice(0, 2).join("."), "Favorites.xml");
+export async function readFavorites(version: string, settings = settingsFolder()): Promise<string[]> {
+  const file = join(settings, "Adobe", "Audition", version.split(".").slice(0, 2).join("."), "Favorites.xml");
   try {
     return parseFavorites(await readFile(file, "utf8"));
   } catch {

@@ -1,7 +1,7 @@
 name: Pages
 
-# Builds the Astro docs site (site/) from docs/*.md and serves the one-line installer at
-# https://axcel-blade.github.io/Audition-MCP/install.ps1.
+# Builds the Astro docs site (site/) from docs/*.md and serves the one-line installers at
+# https://axcel-blade.github.io/Audition-MCP/install.ps1 and /install.sh.
 # Deploys only after Settings > Pages > Source is "GitHub Actions" and the repository variable
 # PUBLISH_SITE is "true". Until then it only checks that the site builds.
 
@@ -52,8 +52,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
       - run: pnpm build
-      - name: Installer is published
-        run: test -s dist/install.ps1
+      - name: Installers are published
+        run: test -s dist/install.ps1 && test -s dist/install.sh
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request' && vars.PUBLISH_SITE == 'true'
         with:

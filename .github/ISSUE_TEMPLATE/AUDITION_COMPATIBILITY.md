@@ -9,7 +9,7 @@ assignees: ""
 ## Environment
 
 - Audition version:
-- Windows version:
+- Windows or macOS version:
 - Commit or release:
 
 ## Live test

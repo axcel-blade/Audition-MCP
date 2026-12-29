@@ -6,6 +6,7 @@ import { registerPrompts } from "./mcp/prompts/index.js";
 import { registerResources } from "./mcp/resources/index.js";
 import { registerTools } from "./mcp/tools/index.js";
 import type { AuditionAdapter } from "./audition/types.js";
+import { PanelAdapter } from "./audition/panel-adapter.js";
 import { ScriptAdapter } from "./audition/script-adapter.js";
 import { AuditionBridge } from "./audition/bridge.js";
 import { MockAdapter } from "./audition/mock-adapter.js";
@@ -15,7 +16,12 @@ import { PathPolicy } from "./utils/paths.js";
 const pkg = JSON.parse(readFileSync(join(PROJECT_ROOT, "package.json"), "utf8")) as { name: string; version: string };
 export const SERVER_INFO = { name: pkg.name, version: pkg.version };
 
-export function createServer(config: AppConfig, adapter: AuditionAdapter = config.adapter === "mock" ? new MockAdapter() : new ScriptAdapter()): McpServer {
+function connect(config: AppConfig): AuditionAdapter {
+  if (config.adapter === "mock") return new MockAdapter();
+  return config.connection === "panel" ? new PanelAdapter() : new ScriptAdapter();
+}
+
+export function createServer(config: AppConfig, adapter = connect(config)): McpServer {
   const server = new McpServer(SERVER_INFO, {
     instructions:
       "Controls Adobe Audition. Start with audition_status. Times are in seconds, levels in dB. " +
